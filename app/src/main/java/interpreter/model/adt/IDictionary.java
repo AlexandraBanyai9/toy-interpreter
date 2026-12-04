@@ -13,4 +13,8 @@ public interface IDictionary<K,V> {
     //A3
     void remove(K key) throws ADTException;
     Map<K, V> toMap();
+
+    //A5
+    // TODO in IDictionary / MyDictionary:
+    IDictionary<K, V> copy(); // a new dictionary with the same entries
 }

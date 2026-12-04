@@ -63,4 +63,30 @@ class MyDictionaryTest {
     void removeMissingKeyThrows() {
         assertThrows(ADTException.class, () -> dict.remove("a"));
     }
+
+
+    //A5
+    @Test
+    void copyHasTheSameEntriesAndIsAnotherObject() throws ADTException {
+        IDictionary<String, Integer> original = new MyDictionary<>();
+        original.put("a", 1);
+
+        IDictionary<String, Integer> copy = original.copy();
+
+        assertNotSame(original, copy);
+        assertEquals(1, copy.lookup("a"));
+    }
+
+    @Test
+    void changingTheOriginalDoesNotChangeTheCopyAndViceVersa() throws ADTException {
+        IDictionary<String, Integer> original = new MyDictionary<>();
+        original.put("a", 1);
+        IDictionary<String, Integer> copy = original.copy();
+
+        original.update("a", 2);
+        copy.put("b", 3);
+
+        assertEquals(1, copy.lookup("a"));
+        assertFalse(original.isDefined("b"));
+    }
 }
