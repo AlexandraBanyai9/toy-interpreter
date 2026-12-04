@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Repository implements IRepository{
-    private final List<PrgState> states = new ArrayList<>();
+    private List<PrgState> states = new ArrayList<>();
 
     //A3
     private final String logFilePath;
@@ -22,20 +22,28 @@ public class Repository implements IRepository{
         this.logFilePath = logFilePath;
     }
 
+
+    //A5
     @Override
-    public PrgState getCrtPrg(){
-        return states.get(0);
+    public List<PrgState> getPrgList(){
+        return new ArrayList<>(states);
     }
 
-    //A3
     @Override
-    public void logPrgStateExec() throws MyException {
+    public void setPrgList(List<PrgState> prgList){
+        states = new ArrayList<>(prgList);
+    }
+
+    @Override
+    public void logPrgStateExec(PrgState state) throws MyException{
         try (var logFile = new PrintWriter(
                 new BufferedWriter(new FileWriter(logFilePath, true)))) { // append
-            logFile.println(getCrtPrg().toLogString());
+            logFile.println(state.toLogString());
         } catch (IOException e) {
             throw new RepositoryException("cannot write the log file " + logFilePath
                     + ": " + e.getMessage());
         }
     }
+
+
 }
