@@ -5,8 +5,9 @@ import interpreter.model.PrgState;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class NopStmtTest {
     @Test
@@ -14,9 +15,9 @@ class NopStmtTest {
         PrgState state = PrgState.of(new NopStmt());
         state.getSymTable().put("a", new IntValue(1));
 
-        PrgState result = new NopStmt().execute(state);
+        Optional<PrgState> result = new NopStmt().execute(state);
 
-        assertSame(state, result);
+        assertTrue(result.isEmpty());
         assertEquals(new IntValue(1), state.getSymTable().lookup("a"));
         assertEquals(0, state.getOut().size());
     }
