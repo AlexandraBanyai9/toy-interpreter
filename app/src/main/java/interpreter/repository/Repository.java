@@ -22,6 +22,17 @@ public class Repository implements IRepository{
         this.logFilePath = logFilePath;
     }
 
+    @Override
+    public void logPrgStateExec(PrgState state) throws MyException{
+        try (var logFile = new PrintWriter(
+                new BufferedWriter(new FileWriter(logFilePath, true)))) { // append
+            logFile.println(state.toLogString()); //A5
+        } catch (IOException e) {
+            throw new RepositoryException("cannot write the log file " + logFilePath
+                    + ": " + e.getMessage());
+        }
+    }
+
 
     //A5
     @Override
@@ -33,17 +44,5 @@ public class Repository implements IRepository{
     public void setPrgList(List<PrgState> prgList){
         states = new ArrayList<>(prgList);
     }
-
-    @Override
-    public void logPrgStateExec(PrgState state) throws MyException{
-        try (var logFile = new PrintWriter(
-                new BufferedWriter(new FileWriter(logFilePath, true)))) { // append
-            logFile.println(state.toLogString());
-        } catch (IOException e) {
-            throw new RepositoryException("cannot write the log file " + logFilePath
-                    + ": " + e.getMessage());
-        }
-    }
-
 
 }

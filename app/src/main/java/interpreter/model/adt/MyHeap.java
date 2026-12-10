@@ -6,6 +6,11 @@ import interpreter.model.value.IValue;
 import java.util.HashMap;
 import java.util.Map;
 
+// all threads: same Heap, FileTable, Out
+//for every thread: ExeStack, SymTable
+// without synchronised: two threads could receive same address from MyHeap.allocate,
+// MyList.add can loose a value, HashMap can be corrupted
+
 public class MyHeap implements IHeap {
     private Map<Integer, IValue> heap = new HashMap<>();
     private int nextFree = 1;                         // address 0 means null

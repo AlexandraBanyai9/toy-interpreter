@@ -11,6 +11,10 @@ import java.io.BufferedReader;
 import java.util.Optional;
 import java.util.TreeMap;
 
+//every thread = a PrgState
+// -> unique id: which thread the state belongs to
+// -> isNotCompleted(): so the scheduler can filter done threads
+// -> oneStep(): (from Controller) every thread can execute his step alone
 
 public class PrgState {
     private IStack<IStmt> exeStack;

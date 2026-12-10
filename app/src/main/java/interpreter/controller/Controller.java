@@ -40,11 +40,11 @@ public class Controller {
         for (PrgState prg : prgList) repo.logPrgStateExec(prg);   // before the step
 
         List<Callable<Optional<PrgState>>> callList = prgList.stream()
-                .map(p -> (Callable<Optional<PrgState>>) p::oneStep)
+                .map(p -> (Callable<Optional<PrgState>>) p::oneStep) //p::oneStep = each threads executes his step alone
                 .toList();
 
         List<PrgState> newPrgList = new ArrayList<>();
-        for (Future<Optional<PrgState>> future : executor.invokeAll(callList)) {
+        for (Future<Optional<PrgState>> future : executor.invokeAll(callList)) { //runs all tasks and waits until done
             try {
                 future.get().ifPresent(newPrgList::add);          // a new thread?
             } catch (ExecutionException e) {                      // a statement failed
@@ -65,12 +65,12 @@ public class Controller {
             List<PrgState> prgList = removeCompletedPrg(repo.getPrgList());
             display(); // initial state
             while (!prgList.isEmpty()) {
-                collectGarbage(prgList);                 // section 2.7
+                collectGarbage(prgList);
                 oneStepForAllPrg(prgList);
                 prgList = removeCompletedPrg(repo.getPrgList());
             }
         } finally {
-            executor.shutdownNow();                      // also after an error
+            executor.shutdownNow();
         }
     }
 

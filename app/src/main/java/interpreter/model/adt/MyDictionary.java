@@ -57,4 +57,6 @@ public class MyDictionary<K,V> implements IDictionary<K,V>{
         copyD.map.putAll(this.map);
         return copyD;
     }
+    //fork needs copy() so the children's SymTable
+    //can be independent from the parent's
 }

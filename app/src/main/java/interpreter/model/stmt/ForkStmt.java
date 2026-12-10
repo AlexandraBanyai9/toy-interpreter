@@ -7,6 +7,15 @@ import interpreter.model.adt.MyStack;
 
 import java.util.Optional;
 
+// fork(stmt) => new thread : a PrgState with his own stack, which starts from Stmt
+// parent: continues with the rest of the program
+// fork was removed from the stack by oneStep()
+// child receives:
+// - ExeStack new, with Stmt1 on it
+// - SymTable - copy from parent
+// - Heap, FileTable, Out - same objects (shared)
+// - id new
+
 public record ForkStmt(IStmt stmt) implements IStmt { // S14
     @Override
     public Optional<PrgState> execute(PrgState state) throws MyException {
