@@ -7,6 +7,7 @@ import interpreter.model.value.IntValue;
 import interpreter.model.value.RefValue;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,5 +28,23 @@ class GarbageCollectorTest {
         Set<Integer> roots = GarbageCollector.getAddrFromSymTable(symTable);
         Map<Integer, IValue> kept = GarbageCollector.safeGarbageCollector(roots, heap);
         assertEquals(Set.of(1, 2, 3), kept.keySet()); // 4 este gunoi, 1 nu
+    }
+
+
+    //A5
+    @Test
+    void keepsALocationReachableOnlyFromAChildSymTable() {
+        List<IValue> parentValues = List.of(new RefValue(1, new IntType()));
+        List<IValue> childValues = List.of(new RefValue(2, new IntType()));
+        List<IValue> all = new ArrayList<>(parentValues);
+        all.addAll(childValues);
+
+        Map<Integer, IValue> heap = Map.of(
+                1, new IntValue(10), 2, new IntValue(20), 3, new IntValue(30));
+
+        Set<Integer> roots = GarbageCollector.getAddrFromSymTable(all);
+        Map<Integer, IValue> kept = GarbageCollector.safeGarbageCollector(roots, heap);
+
+        assertEquals(Set.of(1, 2), kept.keySet()); // 2 (child) kept, 3 is garbage
     }
 }

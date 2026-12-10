@@ -4,6 +4,7 @@ import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
+import interpreter.model.stmt.NopStmt;
 import interpreter.model.type.IntType;
 import interpreter.model.type.RefType;
 import interpreter.model.value.IntValue;
@@ -24,7 +25,7 @@ class ControllerTest {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt program) throws MyException { // fără static
+    private PrgState run(IStmt program) throws Exception {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep();
@@ -32,21 +33,21 @@ class ControllerTest {
     }
 
     @Test
-    void example1PrintsTwo() throws MyException {
+    void example1PrintsTwo() throws Exception {
         PrgState state = run(Examples.EX1);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
-    void example2PrintsEighteen() throws MyException {
+    void example2PrintsEighteen() throws Exception {
         PrgState state = run(Examples.EX2);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(18), state.getOut().get(0));
     }
 
     @Test
-    void example3PrintsTwo() throws MyException {
+    void example3PrintsTwo() throws Exception {
         PrgState state = run(Examples.EX3);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
@@ -144,5 +145,32 @@ class ControllerTest {
         assertEquals(new IntValue(2), s.getOut().get(2));
         assertEquals(new IntValue(1), s.getOut().get(3));
         assertEquals(new IntValue(0), s.getOut().get(4));
+    }
+
+
+    //A5
+    @Test
+    void removeCompletedPrgKeepsOnlyRunningStates() throws Exception {
+        PrgState running = PrgState.of(new NopStmt());
+        PrgState done = PrgState.of(new NopStmt());
+        done.oneStep(); // stack becomes empty
+
+        var repo = new Repository(running, dir.resolve("log.txt").toString());
+        var controller = new Controller(repo, false);
+
+        List<PrgState> result = controller.removeCompletedPrg(List.of(running, done));
+
+        assertEquals(List.of(running), result);
+    }
+
+    @Test
+    void example11GivesTheExpectedResultRegardlessOfOutputOrder() throws Exception {
+        PrgState s = run(Examples.EX11);
+
+        List<String> out = s.getOut().toList().stream()
+                .map(Object::toString).sorted().toList();
+        assertEquals(List.of("10", "30", "30", "32"), out);
+        assertEquals(new IntValue(30), s.getHeap().get(1));
+        assertEquals(1, s.getHeap().getContent().size());
     }
 }
